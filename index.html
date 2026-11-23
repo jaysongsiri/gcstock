@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gong Cha real-time cloud-synced inventory and stock balance management system for Local and Taiwan items." />
+  <title>Gong Cha Stock System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #8c1418;
+      --brand-deep: #630c10;
+      --brand-hover: #a11a1f;
+      --brand-soft: #fdf2f2;
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-muted: #faf8f5;
+      --text: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --border: #e5e0d8;
+      --border-strong: #d6cfc5;
+
+      /* Stock alert states */
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --crit-accent: #dc2626;
+      --crit-text: #991b1b;
+      --crit-badge: #fee2e2;
+
+      --low-bg: #fefce8;
+      --low-border: #fde68a;
+      --low-accent: #d97706;
+      --low-text: #92400e;
+      --low-badge: #fef08a;
+
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-accent: #16a34a;
+      --ok-text: #166534;
+      --ok-badge: #dcfce7;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 6px 20px -4px rgba(28, 25, 23, 0.08), 0 2px 6px -2px rgba(28, 25, 23, 0.04);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.12), transparent 52%);
+      pointer-events: none;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .last-update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .last-update-pill strong {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .header-btn:active {
+      transform: translateY(1px);
+    }
+
+    .header-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Top Bar: Tabs + Counted By */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(140, 20, 24, 0.28);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(28, 25, 23, 0.07);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .counted-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .counted-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .counted-input {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      width: 180px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .counted-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(140, 20, 24, 0.1);
+    }
+
+    .btn-save-name {
+      background: var(--text);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-save-name:hover {
+      background: var(--brand);
+    }
+
+    /* Summary KPI Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .stat-card.active-filter {
+      box-shadow: 0 0 0 2px var(--brand);
+      border-color: var(--brand);
+    }
+
+    .stat-card.stat-crit.active-filter {
+      box-shadow: 0 0 0 2px var(--crit-accent);
+      border-color: var(--crit-accent);
+    }
+
+    .stat-card.stat-low.active-filter {
+      box-shadow: 0 0 0 2px var(--low-accent);
+      border-color: var(--low-accent);
+    }
+
+    .stat-card.stat-ok.active-filter {
+      box-shadow: 0 0 0 2px var(--ok-accent);
+      border-color: var(--ok-accent);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-crit .stat-value { color: var(--crit-text); }
+    .stat-crit .stat-dot { background: var(--crit-accent); }
+    .stat-low .stat-value { color: var(--low-text); }
+    .stat-low .stat-dot { background: var(--low-accent); }
+    .stat-ok .stat-value { color: var(--ok-text); }
+    .stat-ok .stat-dot { background: var(--ok-accent); }
+    .stat-all .stat-dot { background: var(--brand); }
+
+    /* Filter Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 34px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .search-clear:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text);
+    }
+
+    .select-filter {
+      padding: 9px 32px 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      min-width: 195px;
+    }
+
+    .select-filter:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .result-meta {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    /* Table Surface */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 70vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f3efe9;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    thead th.col-num,
+    tbody td.col-num {
+      text-align: center;
+    }
+
+    tbody tr {
+      transition: filter 0.12s ease;
+    }
+
+    tbody tr:hover {
+      filter: brightness(0.975);
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Stock level row colors */
+    tr.status-crit {
+      background-color: var(--crit-bg);
+    }
+    tr.status-crit td:first-child {
+      box-shadow: inset 4px 0 0 var(--crit-accent);
+    }
+    tr.status-crit td {
+      border-bottom-color: var(--crit-border);
+    }
+
+    tr.status-low {
+      background-color: var(--low-bg);
+    }
+    tr.status-low td:first-child {
+      box-shadow: inset 4px 0 0 var(--low-accent);
+    }
+    tr.status-low td {
+      border-bottom-color: var(--low-border);
+    }
+
+    tr.status-ok {
+      background-color: var(--ok-bg);
+    }
+    tr.status-ok td:first-child {
+      box-shadow: inset 4px 0 0 var(--ok-accent);
+    }
+    tr.status-ok td {
+      border-bottom-color: var(--ok-border);
+    }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(28, 25, 23, 0.1);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .item-name {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 200px;
+    }
+
+    .unit-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Stepper */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(28, 25, 23, 0.14);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .btn-step {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s ease, color 0.12s ease;
+      user-select: none;
+    }
+
+    .btn-step:hover {
+      background: rgba(28, 25, 23, 0.08);
+    }
+
+    .btn-step:active {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .qty-input {
+      width: 46px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-input:focus {
+      background: #ffffff;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1.5px var(--brand);
+    }
+
+    .total-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .status-crit .total-pill {
+      background: var(--crit-badge);
+      color: var(--crit-text);
+      border: 1px solid var(--crit-border);
+    }
+
+    .status-low .total-pill {
+      background: var(--low-badge);
+      color: var(--low-text);
+      border: 1px solid var(--low-border);
+    }
+
+    .status-ok .total-pill {
+      background: var(--ok-badge);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    /* Mobile Card List (shown on < 768px) */
+    .mobile-list {
+      display: none;
+      padding: 12px;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .m-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card.status-crit {
+      background: var(--crit-bg);
+      border-color: var(--crit-border);
+      border-left: 4px solid var(--crit-accent);
+    }
+
+    .m-card.status-low {
+      background: var(--low-bg);
+      border-color: var(--low-border);
+      border-left: 4px solid var(--low-accent);
+    }
+
+    .m-card.status-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      border-left: 4px solid var(--ok-accent);
+    }
+
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .m-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .m-loc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .m-loc-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(28, 25, 23, 0.1);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .m-loc-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .m-loc-box .qty-stepper {
+      width: 100%;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .m-loc-box .btn-step {
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+    }
+
+    .m-loc-box .qty-input {
+      width: 44px;
+      height: 34px;
+      font-size: 0.95rem;
+    }
+
+    /* Loading & Empty states */
+    .state-box {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .state-box h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .state-box p {
+      font-size: 0.86rem;
+      max-width: 420px;
+      margin: 0 auto 14px;
+    }
+
+    .btn-retry {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sync Toast */
+    .sync-toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #1c1917;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sync-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sync-toast.synced {
+      background: #15803d;
+    }
+
+    .sync-toast.error {
+      background: #b91c1c;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .app-shell {
+        padding: 12px 12px 56px;
+      }
+
+      .header {
+        padding: 16px;
+      }
+
+      .brand-title h1 {
+        font-size: 1.15rem;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .tab-group {
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+      }
+
+      .counted-card {
+        justify-content: space-between;
+      }
+
+      .counted-input {
+        flex: 1;
+        width: auto;
+        min-width: 120px;
+      }
+
+      .table-scroll {
+        display: none;
+      }
+
+      .mobile-list {
+        display: flex;
+      }
+
+      .result-meta {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 8h10l-1.2 12a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8L7 8z" />
+            <path d="M5.5 8h13" />
+            <path d="M12 3l1.5 5" />
+            <circle cx="10.2" cy="17.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="13.8" cy="17.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="15.2" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>Gong Cha Stock System</h1>
+          <p>Real-time Cloud-Synced Inventory</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="last-update-pill" id="lastUpdatePill" title="Last recorded update for the active tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span id="lastUpdateText">Last update: —</span>
+        </div>
+
+        <button class="header-btn" id="btnExport" type="button" onclick="exportCSV()" title="Download current tab inventory as CSV">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export CSV
+        </button>
+
+        <button class="header-btn" id="btnRefresh" type="button" onclick="refreshCurrentTab()" title="Reload latest inventory from Google Sheets">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <section class="top-bar" aria-label="Inventory type and staff counter">
+      <div class="tab-group" role="tablist" aria-label="Inventory sheet">
+        <button class="tab-btn active" id="tabLocal" role="tab" aria-selected="true" type="button" onclick="switchTab('Local')">
+          Local Items
+          <span class="tab-count" id="countLocal">—</span>
+        </button>
+        <button class="tab-btn" id="tabTaiwan" role="tab" aria-selected="false" type="button" onclick="switchTab('Taiwan')">
+          Taiwan Items
+          <span class="tab-count" id="countTaiwan">—</span>
+        </button>
+      </div>
+
+      <div class="counted-card">
+        <label class="counted-label" for="logName">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          Counted by
+        </label>
+        <input
+          type="text"
+          id="logName"
+          class="counted-input"
+          placeholder="Enter staff name..."
+          autocomplete="name"
+        />
+        <button type="button" class="btn-save-name" id="btnSaveName" onclick="saveCounterName()">Save</button>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Stock health summary">
+      <button type="button" class="stat-card stat-all active-filter" id="cardAll" onclick="setStatusFilter('ALL')">
+        <span class="stat-top">Total Items <span class="stat-dot"></span></span>
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-sub">All items in sheet</span>
+      </button>
+
+      <button type="button" class="stat-card stat-crit" id="cardCrit" onclick="setStatusFilter('CRIT')">
+        <span class="stat-top">Critical (&lt; 5) <span class="stat-dot"></span></span>
+        <span class="stat-value" id="statCrit">0</span>
+        <span class="stat-sub">Restock immediately</span>
+      </button>
+
+      <button type="button" class="stat-card stat-low" id="cardLow" onclick="setStatusFilter('LOW')">
+        <span class="stat-top">Low Stock (5–9) <span class="stat-dot"></span></span>
+        <span class="stat-value" id="statLow">0</span>
+        <span class="stat-sub">Monitor &amp; prepare order</span>
+      </button>
+
+      <button type="button" class="stat-card stat-ok" id="cardOk" onclick="setStatusFilter('OK')">
+        <span class="stat-top">In Stock (10+) <span class="stat-dot"></span></span>
+        <span class="stat-value" id="statOk">0</span>
+        <span class="stat-sub">Healthy stock level</span>
+      </button>
+    </section>
+
+    <section class="toolbar" aria-label="Search and filter controls">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search item name or category..."
+          oninput="handleSearchInput()"
+        />
+        <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" onclick="clearSearch()">&times;</button>
+      </div>
+
+      <select id="categoryFilter" class="select-filter" aria-label="Filter by category" onchange="renderVisibleItems()">
+        <option value="ALL">All Categories</option>
+      </select>
+
+      <span class="result-meta" id="resultMeta">Showing 0 items</span>
+    </section>
+
+    <main class="table-card">
+      <div id="stateBox" class="state-box">
+        <div class="spinner"></div>
+        <h3>Loading inventory...</h3>
+        <p>Connecting to Google Sheets to fetch the latest stock counts.</p>
+      </div>
+
+      <div class="table-scroll" id="tableWrap" style="display: none;">
+        <table id="stockTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="mobile-list" id="mobileList" style="display: none;"></div>
+    </main>
+  </div>
+
+  <div class="sync-toast" id="syncToast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="syncToastText">Synced to Google Sheets</span>
+  </div>
+
+  <script>
+    // Your Google Apps Script Web App URL (used when hosted on GitHub Pages / Vercel / Netlify)
+    const API_URL = "https://script.google.com/macros/s/AKfycbzhXSdcPbJvsWMNoODR4VE3VZEFY3BbKcD1zr3t-dQlGUUjUzovRqFwWnzkYHZIODpqQA/exec";
+    const IS_GAS_HOSTED = typeof google !== "undefined" && google.script && google.script.run;
+
+    const COLUMN_CONFIG = {
+      Local: [
+        { key: "v1", label: "EL NEW" },
+        { key: "v2", label: "EL OLD" },
+        { key: "v3", label: "Warehouse" }
+      ],
+      Taiwan: [
+        { key: "v1", label: "EL NEW" },
+        { key: "v2", label: "EL OLD GOOD" },
+        { key: "v3", label: "EL OLD WAIT" },
+        { key: "v4", label: "Warehouse" }
+      ]
+    };
+
+    const state = {
+      type: "Local",
+      items: [],
+      log: { date: "", name: "" },
+      statusFilter: "ALL",
+      cacheCounts: { Local: null, Taiwan: null },
+      pendingTimers: new Map(),
+      pendingPayloads: new Map(),
+      toastTimer: null
+    };
+
+    function normalizeCategory(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "Uncategorized";
+      const colonIdx = text.indexOf(":");
+      if (colonIdx !== -1) {
+        const left = text.slice(0, colonIdx).trim();
+        const right = text.slice(colonIdx + 1).trim();
+        if (left && left.toLowerCase() === right.toLowerCase()) return left;
+      }
+      return text;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getItemTotal(item, type) {
+      const v1 = parseInt(item.v1, 10) || 0;
+      const v2 = parseInt(item.v2, 10) || 0;
+      const v3 = parseInt(item.v3, 10) || 0;
+      const v4 = type === "Taiwan" ? (parseInt(item.v4, 10) || 0) : 0;
+      return v1 + v2 + v3 + v4;
+    }
+
+    function getStatusKey(total) {
+      if (total < 5) return "CRIT";
+      if (total < 10) return "LOW";
+      return "OK";
+    }
+
+    function getStatusClass(total) {
+      if (total < 5) return "status-crit";
+      if (total < 10) return "status-low";
+      return "status-ok";
+    }
+
+    function formatTimestamp(rawDate) {
+      if (!rawDate) return null;
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return String(rawDate);
+      return d.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    function updateLastUpdateUI() {
+      const el = document.getElementById("lastUpdateText");
+      const formatted = formatTimestamp(state.log.date);
+      const name = (state.log.name || document.getElementById("logName").value || "").trim();
+
+      if (formatted && name) {
+        el.innerHTML = `Updated <strong>${escapeHtml(formatted)}</strong> &middot; by <strong>${escapeHtml(name)}</strong>`;
+      } else if (formatted) {
+        el.innerHTML = `Updated <strong>${escapeHtml(formatted)}</strong>`;
+      } else if (name) {
+        el.innerHTML = `Counted by <strong>${escapeHtml(name)}</strong> &middot; No timestamp yet`;
+      } else {
+        el.textContent = "Last update: Not recorded yet";
+      }
+    }
+
+    function showToast(message, variant = "saving", durationMs = 2000) {
+      const toast = document.getElementById("syncToast");
+      const text = document.getElementById("syncToastText");
+      text.textContent = message;
+      toast.className = `sync-toast show ${variant}`;
+      clearTimeout(state.toastTimer);
+      if (durationMs > 0) {
+        state.toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, durationMs);
+      }
+    }
+
+    // Backend transport (works both on GitHub Pages/Vercel/Netlify and hosted inside Google Apps Script)
+    function fetchSheetData(type) {
+      if (IS_GAS_HOSTED) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .getInventoryData(type);
+        });
+      }
+      return fetch(`${API_URL}?type=${encodeURIComponent(type)}`, { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        });
+    }
+
+    function postSheetUpdate(payload) {
+      if (IS_GAS_HOSTED) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .saveInventoryUpdate(payload);
+        });
+      }
+      return fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function flushPendingUpdates() {
+      for (const [key, timerId] of state.pendingTimers.entries()) {
+        clearTimeout(timerId);
+        state.pendingTimers.delete(key);
+        const payload = state.pendingPayloads.get(key);
+        state.pendingPayloads.delete(key);
+        if (payload) {
+          postSheetUpdate(payload).catch((err) => console.error("Flush sync error:", err));
+        }
+      }
+    }
+
+    async function switchTab(type) {
+      flushPendingUpdates();
+      state.type = type;
+      state.statusFilter = "ALL";
+      syncFilterCardUI();
+
+      document.getElementById("tabLocal").classList.toggle("active", type === "Local");
+      document.getElementById("tabLocal").setAttribute("aria-selected", String(type === "Local"));
+      document.getElementById("tabTaiwan").classList.toggle("active", type === "Taiwan");
+      document.getElementById("tabTaiwan").setAttribute("aria-selected", String(type === "Taiwan"));
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchClear").style.display = "none";
+
+      await loadTabData(type);
+    }
+
+    async function refreshCurrentTab() {
+      flushPendingUpdates();
+      await loadTabData(state.type);
+    }
+
+    async function loadTabData(type) {
+      const stateBox = document.getElementById("stateBox");
+      const tableWrap = document.getElementById("tableWrap");
+      const mobileList = document.getElementById("mobileList");
+      const btnRefresh = document.getElementById("btnRefresh");
+
+      btnRefresh.disabled = true;
+      tableWrap.style.display = "none";
+      mobileList.style.display = "none";
+      stateBox.style.display = "block";
+      stateBox.innerHTML = `
+        <div class="spinner"></div>
+        <h3>Loading ${escapeHtml(type)} inventory...</h3>
+        <p>Fetching live stock counts from Google Sheets.</p>
+      `;
+
+      try {
+        const data = await fetchSheetData(type);
+        if (data && data.error) throw new Error(data.error);
+
+        const rawItems = Array.isArray(data.items) ? data.items : [];
+        state.items = rawItems.map((it, idx) => ({
+          idx,
+          row: it.row,
+          category: normalizeCategory(it.category),
+          item: String(it.item || "").trim(),
+          unit: String(it.unit || "").trim(),
+          v1: parseInt(it.v1, 10) || 0,
+          v2: parseInt(it.v2, 10) || 0,
+          v3: parseInt(it.v3, 10) || 0,
+          v4: parseInt(it.v4, 10) || 0
+        }));
+
+        state.cacheCounts[type] = state.items.length;
+        document.getElementById(`count${type}`).textContent = state.items.length;
+
+        const logObj = data.log || {};
+        const sheetName = String(logObj.name || "").trim();
+        const savedLocalName = localStorage.getItem("gongcha_counter_name") || "";
+        state.log = {
+          date: logObj.lastUpdate || logObj.date || "",
+          name: sheetName || savedLocalName
+        };
+
+        document.getElementById("logName").value = state.log.name;
+        updateLastUpdateUI();
+
+        populateCategories();
+        updateSummaryStats();
+        renderVisibleItems();
+
+        stateBox.style.display = "none";
+        tableWrap.style.display = "";
+        mobileList.style.display = "";
+      } catch (err) {
+        console.error("Load failed:", err);
+        stateBox.innerHTML = `
+          <h3>Unable to load inventory data</h3>
+          <p>${escapeHtml(err.message || "Network error while reaching Google Sheets API.")}</p>
+          <button type="button" class="btn-retry" onclick="loadTabData('${type}')">Try Again</button>
+        `;
+      } finally {
+        btnRefresh.disabled = false;
+      }
+    }
+
+    function populateCategories() {
+      const select = document.getElementById("categoryFilter");
+      const counts = new Map();
+      state.items.forEach((it) => {
+        counts.set(it.category, (counts.get(it.category) || 0) + 1);
+      });
+
+      const sorted = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+      select.innerHTML = `<option value="ALL">All Categories (${state.items.length})</option>` +
+        sorted.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)} (${counts.get(cat)})</option>`).join("");
+    }
+
+    function updateSummaryStats() {
+      let crit = 0;
+      let low = 0;
+      let ok = 0;
+      state.items.forEach((it) => {
+        const total = getItemTotal(it, state.type);
+        if (total < 5) crit++;
+        else if (total < 10) low++;
+        else ok++;
+      });
+
+      document.getElementById("statTotal").textContent = state.items.length;
+      document.getElementById("statCrit").textContent = crit;
+      document.getElementById("statLow").textContent = low;
+      document.getElementById("statOk").textContent = ok;
+    }
+
+    function setStatusFilter(filter) {
+      state.statusFilter = (state.statusFilter === filter && filter !== "ALL") ? "ALL" : filter;
+      syncFilterCardUI();
+      renderVisibleItems();
+    }
+
+    function syncFilterCardUI() {
+      document.getElementById("cardAll").classList.toggle("active-filter", state.statusFilter === "ALL");
+      document.getElementById("cardCrit").classList.toggle("active-filter", state.statusFilter === "CRIT");
+      document.getElementById("cardLow").classList.toggle("active-filter", state.statusFilter === "LOW");
+      document.getElementById("cardOk").classList.toggle("active-filter", state.statusFilter === "OK");
+    }
+
+    function handleSearchInput() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("searchClear").style.display = val ? "flex" : "none";
+      renderVisibleItems();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      document.getElementById("searchClear").style.display = "none";
+      input.focus();
+      renderVisibleItems();
+    }
+
+    function getFilteredItems() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+
+      return state.items.filter((it) => {
+        if (cat !== "ALL" && it.category !== cat) return false;
+        if (state.statusFilter !== "ALL") {
+          const st = getStatusKey(getItemTotal(it, state.type));
+          if (st !== state.statusFilter) return false;
+        }
+        if (query) {
+          const hay = `${it.item} ${it.category} ${it.unit}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderVisibleItems() {
+      const cols = COLUMN_CONFIG[state.type];
+      const filtered = getFilteredItems();
+
+      document.getElementById("resultMeta").textContent =
+        filtered.length === state.items.length
+          ? `Showing all ${state.items.length} items`
+          : `Showing ${filtered.length} of ${state.items.length} items`;
+
+      // Table header
+      const thead = document.getElementById("tableHead");
+      thead.innerHTML = `
+        <tr>
+          <th>Category</th>
+          <th>Item Name</th>
+          <th>Unit</th>
+          ${cols.map((c) => `<th class="col-num">${escapeHtml(c.label)}</th>`).join("")}
+          <th class="col-num">Total</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById("tableBody");
+      const mobileList = document.getElementById("mobileList");
+
+      if (filtered.length === 0) {
+        const emptyMarkup = `
+          <div class="state-box" style="padding: 40px 16px;">
+            <h3>No matching items</h3>
+            <p>Try clearing your search or choosing a different category or stock filter.</p>
+          </div>
+        `;
+        tbody.innerHTML = `<tr><td colspan="${cols.length + 4}" style="padding:0;">${emptyMarkup}</td></tr>`;
+        mobileList.innerHTML = emptyMarkup;
+        return;
+      }
+
+      // Desktop rows
+      tbody.innerHTML = filtered.map((it) => {
+        const total = getItemTotal(it, state.type);
+        const cls = getStatusClass(total);
+        const cells = cols.map((c) => `
+          <td class="col-num">
+            <div class="qty-stepper">
+              <button type="button" class="btn-step" aria-label="Decrease ${escapeHtml(c.label)}" onclick="stepQty(${it.idx}, '${c.key}', -1)">&minus;</button>
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                class="qty-input"
+                id="d_${c.key}_${it.idx}"
+                value="${it[c.key]}"
+                aria-label="${escapeHtml(it.item)} ${escapeHtml(c.label)}"
+                onchange="setQty(${it.idx}, '${c.key}', this.value)"
+              />
+              <button type="button" class="btn-step" aria-label="Increase ${escapeHtml(c.label)}" onclick="stepQty(${it.idx}, '${c.key}', 1)">+</button>
+            </div>
+          </td>
+        `).join("");
+
+        return `
+          <tr id="d_row_${it.idx}" class="${cls}">
+            <td><span class="cat-tag">${escapeHtml(it.category)}</span></td>
+            <td class="item-name">${escapeHtml(it.item)}</td>
+            <td class="unit-tag">${escapeHtml(it.unit)}</td>
+            ${cells}
+            <td class="col-num"><span class="total-pill" id="d_tot_${it.idx}">${total}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Mobile cards
+      mobileList.innerHTML = filtered.map((it) => {
+        const total = getItemTotal(it, state.type);
+        const cls = getStatusClass(total);
+        const locBoxes = cols.map((c) => `
+          <div class="m-loc-box">
+            <span class="m-loc-label">${escapeHtml(c.label)}</span>
+            <div class="qty-stepper">
+              <button type="button" class="btn-step" aria-label="Decrease ${escapeHtml(c.label)}" onclick="stepQty(${it.idx}, '${c.key}', -1)">&minus;</button>
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                class="qty-input"
+                id="m_${c.key}_${it.idx}"
+                value="${it[c.key]}"
+                aria-label="${escapeHtml(it.item)} ${escapeHtml(c.label)}"
+                onchange="setQty(${it.idx}, '${c.key}', this.value)"
+              />
+              <button type="button" class="btn-step" aria-label="Increase ${escapeHtml(c.label)}" onclick="stepQty(${it.idx}, '${c.key}', 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <article id="m_card_${it.idx}" class="m-card ${cls}">
+            <div class="m-card-head">
+              <div>
+                <span class="cat-tag">${escapeHtml(it.category)}</span>
+                <span class="unit-tag" style="margin-left:6px;">${escapeHtml(it.unit)}</span>
+                <div class="m-card-title">${escapeHtml(it.item)}</div>
+              </div>
+              <span class="total-pill" id="m_tot_${it.idx}">${total}</span>
+            </div>
+            <div class="m-loc-grid">${locBoxes}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function stepQty(idx, field, delta) {
+      const item = state.items[idx];
+      if (!item) return;
+      const next = Math.max(0, (parseInt(item[field], 10) || 0) + delta);
+      setQty(idx, field, next);
+    }
+
+    function setQty(idx, field, rawVal) {
+      const item = state.items[idx];
+      if (!item) return;
+
+      const parsed = Math.max(0, parseInt(rawVal, 10) || 0);
+      item[field] = parsed;
+
+      // Sync both desktop and mobile inputs immediately
+      const dInput = document.getElementById(`d_${field}_${idx}`);
+      const mInput = document.getElementById(`m_${field}_${idx}`);
+      if (dInput) dInput.value = parsed;
+      if (mInput) mInput.value = parsed;
+
+      const total = getItemTotal(item, state.type);
+      const cls = getStatusClass(total);
+
+      const dTot = document.getElementById(`d_tot_${idx}`);
+      const mTot = document.getElementById(`m_tot_${idx}`);
+      if (dTot) dTot.textContent = total;
+      if (mTot) mTot.textContent = total;
+
+      const dRow = document.getElementById(`d_row_${idx}`);
+      const mCard = document.getElementById(`m_card_${idx}`);
+      if (dRow) dRow.className = cls;
+      if (mCard) mCard.className = `m-card ${cls}`;
+
+      updateSummaryStats();
+      scheduleRowSync(item);
+    }
+
+    function scheduleRowSync(item) {
+      const nowIso = new Date().toISOString();
+      const counterName = document.getElementById("logName").value.trim();
+
+      state.log.date = nowIso;
+      if (counterName) state.log.name = counterName;
+      updateLastUpdateUI();
+
+      const key = `${state.type}:${item.row}`;
+      const payload = {
+        type: state.type,
+        row: item.row,
+        v1: item.v1,
+        v2: item.v2,
+        v3: item.v3,
+        v4: state.type === "Taiwan" ? item.v4 : 0,
+        logDate: nowIso,
+        logName: counterName
+      };
+
+      state.pendingPayloads.set(key, payload);
+      if (state.pendingTimers.has(key)) {
+        clearTimeout(state.pendingTimers.get(key));
+      }
+
+      showToast("Saving changes...", "saving", 0);
+
+      const timerId = setTimeout(async () => {
+        state.pendingTimers.delete(key);
+        const latestPayload = state.pendingPayloads.get(key);
+        state.pendingPayloads.delete(key);
+        if (!latestPayload) return;
+
+        try {
+          await postSheetUpdate(latestPayload);
+          if (state.pendingTimers.size === 0) {
+            showToast("Synced to Google Sheets", "synced", 1800);
+          }
+        } catch (err) {
+          console.error("Sync failed:", err);
+          showToast("Sync failed — check connection", "error", 3200);
+        }
+      }, 450);
+
+      state.pendingTimers.set(key, timerId);
+    }
+
+    async function saveCounterName() {
+      const input = document.getElementById("logName");
+      const name = input.value.trim();
+      const nowIso = new Date().toISOString();
+
+      localStorage.setItem("gongcha_counter_name", name);
+      state.log.name = name;
+      state.log.date = nowIso;
+      updateLastUpdateUI();
+
+      showToast("Saving staff name...", "saving", 0);
+      try {
+        await postSheetUpdate({
+          type: state.type,
+          logName: name,
+          logDate: nowIso
+        });
+        showToast(name ? `Counted by "${name}" saved` : "Counted by cleared", "synced", 2000);
+      } catch (err) {
+        console.error("Save name failed:", err);
+        showToast("Could not save staff name", "error", 3000);
+      }
+    }
+
+    function exportCSV() {
+      const cols = COLUMN_CONFIG[state.type];
+      const rows = getFilteredItems();
+      if (!rows.length) {
+        showToast("No items to export", "error", 2000);
+        return;
+      }
+
+      const headers = ["Category", "Item Name", "Unit", ...cols.map((c) => c.label), "Total", "Status"];
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+      const lines = [headers.map(csvEscape).join(",")];
+      rows.forEach((it) => {
+        const total = getItemTotal(it, state.type);
+        const status = total < 5 ? "Critical" : (total < 10 ? "Low Stock" : "In Stock");
+        const vals = [
+          it.category,
+          it.item,
+          it.unit,
+          ...cols.map((c) => it[c.key]),
+          total,
+          status
+        ];
+        lines.push(vals.map(csvEscape).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `GongCha_${state.type}_Stock_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} items to CSV`, "synced", 2000);
+    }
+
+    document.getElementById("logName").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveCounterName();
+        e.target.blur();
+      }
+    });
+
+    document.getElementById("logName").addEventListener("change", () => {
+      saveCounterName();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      flushPendingUpdates();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadTabData("Local");
+      // Pre-fetch Taiwan item count quietly in the background
+      fetchSheetData("Taiwan")
+        .then((d) => {
+          if (d && Array.isArray(d.items)) {
+            state.cacheCounts.Taiwan = d.items.length;
+            document.getElementById("countTaiwan").textContent = d.items.length;
+          }
+        })
+        .catch(() => {});
+    });
+  </script>
+</body>
+</html>
