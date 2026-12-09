@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Gong Cha real-time cloud-synced inventory and stock balance management system for Local and Taiwan items." />
-  <title>Gong Cha Stock System</title>
+  <meta name="description" content="Gong Cha Operations Hub — Cloud-synced Stock System and Zebra 40x28mm Asset QR Label Printer." />
+  <title>Gong Cha Operations Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+
     :root {
       --brand: #8c1418;
       --brand-deep: #630c10;
@@ -955,10 +956,1036 @@
         margin-left: 0;
       }
     }
+  
+
+    /* ============================================================
+       GONG CHA OPERATIONS HUB — PORTAL LANDING & TOP NAV
+       ============================================================ */
+    .portal-view {
+      display: none;
+    }
+    .portal-view.active {
+      display: block;
+    }
+
+    /* Sticky Module Switcher Nav (visible inside Stock & Printer views) */
+    .portal-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: none;
+    }
+
+    .portal-nav.visible {
+      display: block;
+    }
+
+    .portal-nav-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .portal-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .portal-home-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .portal-switcher {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .portal-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .portal-switch-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(28, 25, 23, 0.05);
+    }
+
+    .portal-switch-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(140, 20, 24, 0.24);
+    }
+
+    /* Home Landing View */
+    .home-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 36px 20px 48px;
+    }
+
+    .home-container {
+      width: 100%;
+      max-width: 920px;
+    }
+
+    .home-hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .home-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px -6px rgba(140, 20, 24, 0.4);
+    }
+
+    .home-hero h1 {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .home-hero p {
+      margin-top: 8px;
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+      .portal-nav-inner {
+        padding: 8px 12px;
+      }
+      .portal-switch-btn {
+        padding: 7px 10px;
+        font-size: 0.78rem;
+      }
+    }
+
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 26px 24px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -12px rgba(28, 25, 23, 0.14), 0 4px 10px -2px rgba(28, 25, 23, 0.06);
+      border-color: var(--border-strong);
+    }
+
+    .portal-card.card-stock:hover {
+      border-color: rgba(140, 20, 24, 0.45);
+    }
+
+    .portal-card.card-printer:hover {
+      border-color: rgba(28, 25, 23, 0.4);
+    }
+
+    .portal-card-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .card-stock .portal-card-icon {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+      box-shadow: 0 8px 18px -6px rgba(140, 20, 24, 0.45);
+    }
+
+    .card-printer .portal-card-icon {
+      background: linear-gradient(135deg, #292524 0%, #0c0a09 100%);
+      box-shadow: 0 8px 18px -6px rgba(28, 25, 23, 0.42);
+    }
+
+    .portal-card h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .portal-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .portal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .portal-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .portal-card-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .card-printer .portal-card-cta {
+      color: var(--text);
+    }
+
+    .portal-card-cta svg {
+      transition: transform 0.18s ease;
+    }
+
+    .portal-card:hover .portal-card-cta svg {
+      transform: translateX(4px);
+    }
+
+    .home-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+
+    /* ============================================================
+       GONG CHA ASSET PRINTER VIEW (Scoped under #view-printer)
+       ============================================================ */
+    #view-printer {
+      --p-bg: #f6f4f0;
+      --p-card: #ffffff;
+      --p-text: #1c1917;
+      --p-muted: #6b7280;
+      --p-border: #e5e0d8;
+      --p-primary: #8c1418;
+      --p-primary-hover: #6e0f12;
+      --p-success: #059669;
+      --p-success-hover: #047857;
+      --p-danger: #dc2626;
+      --p-accent-bg: #fdf2f2;
+      --p-radius: 12px;
+      --p-shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      font-family: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans Thai", Roboto, sans-serif;
+      color: var(--p-text);
+      line-height: 1.45;
+    }
+
+    #view-printer .printer-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+
+    #view-printer header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #292524 0%, #1c1917 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    #view-printer .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #view-printer .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    #view-printer .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    #view-printer .brand p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    #view-printer .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #view-printer .badge-size {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(254, 243, 199, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    #view-printer .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      #view-printer .grid-main { grid-template-columns: 1fr; }
+      #view-printer .printer-shell { padding: 12px 12px 48px; }
+    }
+
+    #view-printer .card {
+      background: var(--p-card);
+      border: 1px solid var(--p-border);
+      border-radius: var(--p-radius);
+      box-shadow: var(--p-shadow);
+      padding: 20px;
+    }
+
+    #view-printer .card-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #view-printer .field { margin-bottom: 14px; }
+
+    #view-printer .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    #view-printer .field-hint {
+      font-size: 0.78rem;
+      color: var(--p-muted);
+      margin-top: 5px;
+    }
+
+    #view-printer .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    #view-printer .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    #view-printer .row-inline > input,
+    #view-printer .row-inline > select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #view-printer input[type="text"],
+    #view-printer input[type="number"],
+    #view-printer select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--p-text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #view-printer input:focus,
+    #view-printer select:focus {
+      outline: none;
+      border-color: var(--p-primary);
+      box-shadow: 0 0 0 3px rgba(140, 20, 24, 0.14);
+    }
+
+    #view-printer input.mono {
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    #view-printer .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    #view-printer .chip {
+      border: 1px solid #d1d5db;
+      background: #faf8f5;
+      color: #1f2937;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    #view-printer .chip:hover {
+      border-color: var(--p-primary);
+      background: var(--p-accent-bg);
+      color: var(--p-primary);
+    }
+
+    #view-printer .chip.active {
+      background: var(--p-primary);
+      border-color: var(--p-primary);
+      color: #fff;
+    }
+
+    #view-printer .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    #view-printer .btn-primary { background: var(--p-primary); color: #fff; }
+    #view-printer .btn-primary:hover { background: var(--p-primary-hover); }
+
+    #view-printer .btn-success { background: var(--p-success); color: #fff; }
+    #view-printer .btn-success:hover { background: var(--p-success-hover); }
+
+    #view-printer .btn-outline {
+      background: #fff;
+      border-color: #d1d5db;
+      color: #374151;
+    }
+    #view-printer .btn-outline:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    #view-printer .btn-danger-ghost {
+      background: transparent;
+      color: var(--p-danger);
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+    #view-printer .btn-danger-ghost:hover { background: #fef2f2; }
+
+    #view-printer .btn-lg { padding: 12px 18px; font-size: 0.98rem; }
+    #view-printer .btn-block { width: 100%; }
+
+    #view-printer .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    #view-printer .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    #view-printer .checkbox-label {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem !important;
+      font-weight: 500 !important;
+      margin: 0 !important;
+      cursor: pointer;
+    }
+
+    #view-printer .preview-stage {
+      background: #e5e0d8;
+      background-image: radial-gradient(#c8c0b4 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 10px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      margin-bottom: 14px;
+      overflow: auto;
+    }
+
+    #view-printer .preview-scaler {
+      transform-origin: center center;
+      transition: transform 0.15s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      border-radius: 3px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    #view-printer .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--p-muted);
+      margin-bottom: 12px;
+    }
+
+    #view-printer .zoom-group {
+      display: inline-flex;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    #view-printer .zoom-group button {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    #view-printer .zoom-group button.active {
+      background: #1c1917;
+      color: #fff;
+    }
+
+    #view-printer .queue-section { margin-top: 18px; }
+
+    #view-printer .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    #view-printer .queue-empty {
+      text-align: center;
+      padding: 20px;
+      color: var(--p-muted);
+      font-size: 0.86rem;
+      border: 1px dashed #d1d5db;
+      border-radius: 8px;
+    }
+
+    #view-printer .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--p-border);
+      border-radius: 8px;
+      background: #faf8f5;
+    }
+
+    #view-printer .queue-item-info { min-width: 0; flex: 1; }
+
+    #view-printer .queue-item-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #view-printer .queue-item-code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--p-primary);
+      font-weight: 700;
+    }
+
+    #view-printer .tips-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #faf8f5;
+      border: 1px solid var(--p-border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #57534e;
+    }
+    #view-printer .tips-box strong { color: #1c1917; }
+    #view-printer .tips-box ul { margin: 6px 0 0 18px; padding: 0; }
+    #view-printer .tips-box li { margin-bottom: 3px; }
+
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1c1917;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      z-index: 9999;
+    }
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       EXACT 40mm x 28mm LABEL TEMPLATE (Shared by Preview & Print)
+       ============================================================ */
+    .zebra-label {
+      width: 40mm;
+      height: 28mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 1.5mm 1.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      font-family: Arial, "Segoe UI", "Noto Sans Thai", sans-serif;
+    }
+
+    .zebra-label.layout-horizontal .label-top {
+      display: flex;
+      align-items: center;
+      gap: 1.8mm;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .zebra-label.layout-horizontal .qr-wrap {
+      width: 19.5mm;
+      height: 19.5mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zebra-label.layout-horizontal.no-code .qr-wrap {
+      width: 23mm;
+      height: 23mm;
+    }
+
+    .zebra-label.layout-horizontal .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .zebra-label.layout-horizontal .text-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .zebra-label.layout-horizontal .asset-name {
+      font-weight: 800;
+      line-height: 1.15;
+      color: #000;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .zebra-label.layout-horizontal .label-bottom {
+      text-align: center;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      padding-top: 0.8mm;
+      border-top: 0.25mm solid #000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zebra-label.layout-vertical {
+      align-items: center;
+      text-align: center;
+      padding: 1.2mm 1.5mm;
+    }
+
+    .zebra-label.layout-vertical .label-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex: 1;
+      gap: 0.8mm;
+    }
+
+    .zebra-label.layout-vertical .text-col { order: 1; width: 100%; }
+
+    .zebra-label.layout-vertical .asset-name {
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zebra-label.layout-vertical .qr-wrap {
+      order: 2;
+      width: 16.5mm;
+      height: 16.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zebra-label.layout-vertical.no-code .qr-wrap {
+      width: 19.5mm;
+      height: 19.5mm;
+    }
+
+    .zebra-label.layout-vertical .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .zebra-label.layout-vertical .label-bottom {
+      width: 100%;
+      text-align: center;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zebra-label.no-code .label-bottom { display: none; }
+
+    #print-area { display: none; }
+
+  </style>
+  <style id="printer-print-style">
+
+    @page {
+      size: 40mm 28mm;
+      margin: 0mm;
+    }
+
+    @media print {
+      @page {
+        size: 40mm 28mm;
+        margin: 0mm;
+      }
+
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        width: 40mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .portal-nav,
+      .portal-view,
+      .sync-toast,
+      .status-toast {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 40mm !important;
+      }
+
+      #print-area .zebra-label {
+        width: 40mm !important;
+        height: 27.8mm !important;
+        max-height: 28mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      #print-area .zebra-label:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
   </style>
 </head>
 <body>
-  <div class="app-shell">
+
+  <!-- Sticky Portal Switcher (visible when inside Stock or Asset Printer) -->
+  <nav class="portal-nav" id="portalNav" aria-label="Workspace navigation">
+    <div class="portal-nav-inner">
+      <button type="button" class="portal-home-btn" id="btnBackHome" onclick="openPortalView('home')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" /><polyline points="12 19 5 12 12 5" />
+        </svg>
+        Home
+      </button>
+
+      <div class="portal-switcher" role="navigation" aria-label="Switch Gong Cha tool">
+        <button type="button" class="portal-switch-btn" id="navBtnStock" onclick="openPortalView('stock')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+          Gong Cha Stock
+        </button>
+        <button type="button" class="portal-switch-btn" id="navBtnPrinter" onclick="openPortalView('printer')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          Gong Cha Asset Printer
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: HOME LANDING -->
+  <section class="portal-view active" id="view-home" aria-label="Gong Cha Operations Hub">
+    <div class="home-wrap">
+      <div class="home-container">
+        <div class="home-hero">
+          <div class="home-logo" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 8h10l-1.2 12a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8L7 8z" />
+              <path d="M5.5 8h13" />
+              <path d="M12 3l1.5 5" />
+              <circle cx="10.2" cy="17.5" r="1.1" fill="currentColor" stroke="none" />
+              <circle cx="13.8" cy="17.5" r="1.1" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="15.1" r="1.1" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <h1>Gong Cha Operations Hub</h1>
+          <p>Choose a system below to manage store inventory or print asset QR labels.</p>
+        </div>
+
+        <div class="portal-grid">
+          <!-- Card 1: Gong Cha Stock -->
+          <button type="button" class="portal-card card-stock" id="homeCardStock" onclick="openPortalView('stock')">
+            <div>
+              <div class="portal-card-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                  <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+              </div>
+              <h2>Gong Cha Stock</h2>
+              <p>Real-time cloud-synced stock balance for Local &amp; Taiwan items with EL storage tracking, low-stock alerts, and official Excel (.xlsx) export.</p>
+              <div class="portal-tags">
+                <span class="portal-tag">Local &amp; Taiwan</span>
+                <span class="portal-tag">Google Sheets Sync</span>
+                <span class="portal-tag">Export .xlsx</span>
+              </div>
+            </div>
+            <div class="portal-card-cta">
+              <span>Open Gong Cha Stock</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Card 2: Gong Cha Asset Printer -->
+          <button type="button" class="portal-card card-printer" id="homeCardPrinter" onclick="openPortalView('printer')">
+            <div>
+              <div class="portal-card-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <path d="M14 14h3v3h-3z" />
+                  <path d="M19 14h2v2" />
+                  <path d="M14 19h2v2" />
+                  <path d="M19 19h2v2h-2z" />
+                </svg>
+              </div>
+              <h2>Gong Cha Asset Printer</h2>
+              <p>Generate new GC / HS asset QR codes, queue multiple equipment labels, print exact 40 &times; 28 mm Zebra stickers, or export native ZPL II.</p>
+              <div class="portal-tags">
+                <span class="portal-tag">Zebra 40 &times; 28 mm</span>
+                <span class="portal-tag">Auto Sequence</span>
+                <span class="portal-tag">ZPL Export</span>
+              </div>
+            </div>
+            <div class="portal-card-cta">
+              <span>Open Asset Printer</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
+              </svg>
+            </div>
+          </button>
+        </div>
+
+        <div class="home-footer">Gong Cha Internal Operations Suite &middot; Stock Balance &amp; Zebra Asset Labeling</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- VIEW 2: GONG CHA STOCK -->
+  <section class="portal-view" id="view-stock" aria-label="Gong Cha Stock System">
+<div class="app-shell">
     <header class="header">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
@@ -1113,14 +2140,197 @@
       <div class="mobile-list" id="mobileList" style="display: none;"></div>
     </main>
   </div>
+  </section>
 
+  <!-- VIEW 3: GONG CHA ASSET PRINTER -->
+  <section class="portal-view" id="view-printer" aria-label="Gong Cha Asset Printer">
+<div class="printer-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">QR</div>
+        <div>
+          <h1>Gong Cha Asset Printer</h1>
+          <p>สร้างโค้ดใหม่และพิมพ์สติกเกอร์ QR Code สำหรับอุปกรณ์ใหม่</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-size">📏 ขนาดสติกเกอร์: 40 × 28 mm</span>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- LEFT: FORM CONTROLS -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>1. เลือกอุปกรณ์ & สร้างโค้ด QR ใหม่</span>
+        </h2>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="brandPrefix">Prefix (แบรนด์)</label>
+            <select id="brandPrefix">
+              <option value="GC">GC — Gong Cha</option>
+              <option value="HS">HS — Hotstar</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="yearInput">ปี (Year)</label>
+            <input type="text" id="yearInput" class="mono" value="2026" maxlength="4" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="assetPreset">เลือกประเภทอุปกรณ์</label>
+          <select id="assetPreset"></select>
+        </div>
+
+        <div class="field">
+          <label for="assetNameInput">ชื่ออุปกรณ์ที่พิมพ์บนสติกเกอร์ (Asset Name)</label>
+          <input
+            type="text"
+            id="assetNameInput"
+            placeholder="เช่น TV, Cup seal machine, Air con, Hot water dispenser"
+            value="TV"
+          />
+          <div class="quick-chips" id="quickChips"></div>
+        </div>
+
+        <div class="field">
+          <label for="qrCodeInput">รหัส / ข้อความสำหรับสร้าง QR Code</label>
+          <div class="row-inline">
+            <input
+              type="text"
+              id="qrCodeInput"
+              class="mono"
+              placeholder="เช่น GC2026300001"
+              value="GC2026300001"
+            />
+            <button type="button" class="btn btn-outline" id="btnNextCode" title="รันเลขถัดไป +1">
+              +1 ถัดไป
+            </button>
+            <button type="button" class="btn btn-outline" id="btnRandomCode" title="สุ่มรหัสใหม่ตาม Prefix และปี">
+              🎲 สุ่มโค้ด
+            </button>
+          </div>
+          <div class="field-hint" id="codeFormatHint">
+            รูปแบบโค้ดใหม่: [GC] + [ปี 2026] + [หมวด 30] + [ลำดับ 0001] (แก้ไขเองได้อิสระ)
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="qtyInput">จำนวนดวงที่ต้องการพิมพ์</label>
+            <input type="number" id="qtyInput" min="1" max="100" value="1" />
+          </div>
+
+          <div class="field">
+            <label for="layoutSelect">รูปแบบการจัดวางบน 40×28mm</label>
+            <select id="layoutSelect">
+              <option value="horizontal">แนวนอน (QR ซ้าย + ชื่อขวา) — แนะนำ</option>
+              <option value="vertical">แนวตั้ง (ชื่อบน + QR กลาง)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="autoIncrementCheck" checked />
+              รันเลขต่อเนื่องอัตโนมัติ (เมื่อพิมพ์หลายดวง)
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="showCodeTextCheck" checked />
+              แสดงรหัสตัวอักษรใต้ QR
+            </label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary btn-lg" id="btnPrintNow">
+            🖨️ พิมพ์เลย (Print)
+          </button>
+          <button type="button" class="btn btn-success btn-lg" id="btnAddQueue">
+            ➕ เพิ่มเข้าคิวพิมพ์
+          </button>
+        </div>
+
+        <div class="row-2" style="margin-top: 10px;">
+          <button type="button" class="btn btn-outline" id="btnDownloadZpl">
+            ⬇️ ดาวน์โหลดไฟล์ ZPL (Zebra)
+          </button>
+          <button type="button" class="btn btn-outline" id="btnCopyZpl">
+            📋 คัดลอกโค้ด ZPL
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: PREVIEW & QUEUE -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. ตัวอย่างสติกเกอร์ (40 × 28 mm)</span>
+          <div class="zoom-group" id="zoomGroup">
+            <button type="button" data-zoom="1">1×</button>
+            <button type="button" data-zoom="1.75" class="active">1.75×</button>
+            <button type="button" data-zoom="2.25">2.25×</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-scaler" id="previewScaler" style="transform: scale(1.75);">
+            <div id="livePreview"></div>
+          </div>
+        </div>
+
+        <div class="preview-meta">
+          <span id="previewSummary">1 ดวง: GC2026300001</span>
+          <span>Zebra 203 dpi (320 × 224 dots)</span>
+        </div>
+
+        <!-- PRINT QUEUE -->
+        <div class="queue-section">
+          <div class="card-title" style="margin-bottom: 10px;">
+            <span>คิวพิมพ์รวม (<span id="queueCount">0</span> ดวง)</span>
+            <button type="button" class="btn btn-danger-ghost" id="btnClearQueue">ล้างคิว</button>
+          </div>
+
+          <div class="queue-list" id="queueList">
+            <div class="queue-empty">
+              ยังไม่มีรายการในคิว — กด "พิมพ์เลย" เพื่อพิมพ์รายการด้านซ้าย หรือกด "เพิ่มเข้าคิวพิมพ์" เพื่อรวมหลายอุปกรณ์พิมพ์ทีเดียว
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btnPrintQueue" style="display:none;">
+            🖨️ พิมพ์ทั้งหมดในคิว (<span id="queueCountBtn">0</span> ดวง)
+          </button>
+        </div>
+
+        <div class="tips-box">
+          <strong>การพิมพ์ออกเครื่อง Zebra (ZD410 / ZD411):</strong>
+          <ul>
+            <li>หน้าเว็บตั้งค่าหน้ากระดาษเป็น <strong>40 × 28 mm (ขอบ 0)</strong> อัตโนมัติแล้ว (ใช้ได้ทั้งปุ่มพิมพ์และ <code>Ctrl+P</code>)</li>
+            <li><strong>ตั้งค่าใน Windows ครั้งเดียว:</strong> ไปที่ <em>Printers &amp; scanners → Zebra → Printing preferences → Page Setup</em> ตั้งขนาดสติกเกอร์เป็น <strong>40 × 28 mm</strong> จากนั้นกดพิมพ์ได้เลยไม่ต้องตั้งใหม่ทุกครั้ง</li>
+            <li>ในหน้าต่างพิมพ์ของเบราว์เซอร์ ให้ตั้ง <strong>Scale = Default (100%)</strong> และปิด <strong>Headers and footers</strong></li>
+            <li>หรือกด <strong>ดาวน์โหลดไฟล์ ZPL</strong> เพื่อส่งพิมพ์ตรงเข้าเครื่อง Zebra โดยกำหนดขนาด 40×28 mm ในคำสั่งเครื่องพิมพ์ทันที</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+  </section>
+
+  <!-- PRINT OUTPUT AREA FOR ASSET PRINTER (Exact 40mm x 28mm labels) -->
+  <div id="print-area"></div>
+
+  <!-- TOASTS -->
   <div class="sync-toast" id="syncToast" role="status" aria-live="polite">
     <span class="toast-dot"></span>
     <span id="syncToastText">Synced to Google Sheets</span>
   </div>
+  <div class="status-toast" id="toast"></div>
 
   <script>
-    // Your Google Apps Script Web App URL (used when hosted on GitHub Pages / Vercel / Netlify)
+// Your Google Apps Script Web App URL (used when hosted on GitHub Pages / Vercel / Netlify)
     const API_URL = "https://script.google.com/macros/s/AKfycbzhXSdcPbJvsWMNoODR4VE3VZEFY3BbKcD1zr3t-dQlGUUjUzovRqFwWnzkYHZIODpqQA/exec";
     const IS_GAS_HOSTED = typeof google !== "undefined" && google.script && google.script.run;
 
@@ -1722,18 +2932,7 @@
       flushPendingUpdates();
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadTabData("Local");
-      // Pre-fetch Taiwan item count quietly in the background
-      fetchSheetData("Taiwan")
-        .then((d) => {
-          if (d && Array.isArray(d.items)) {
-            state.cacheCounts.Taiwan = d.items.length;
-            document.getElementById("countTaiwan").textContent = d.items.length;
-          }
-        })
-        .catch(() => {});
-    });
+    // Initialized on demand by openPortalView("stock")
 
 
 
@@ -1894,6 +3093,923 @@ async function exportOfficialExcel() {
     btn.innerHTML = origText;
   }
 }
+  </script>
+
+  <script>
+    // Isolated Gong Cha Asset Printer Module
+    (() => {
+/* =========================================================================
+       EMBEDDED STANDALONE QR CODE GENERATOR (ISO/IEC 18004, Byte Mode, ECC-M)
+       Supports Versions 1..10 (up to 213 bytes), 100% offline, crisp SVG output
+       ========================================================================= */
+    const QRGen = (() => {
+      const VER_M = [
+        null,
+        [26,  10, [[1, 16]]],
+        [44,  16, [[1, 28]]],
+        [70,  26, [[1, 44]]],
+        [100, 18, [[2, 32]]],
+        [134, 24, [[2, 43]]],
+        [172, 16, [[4, 27]]],
+        [196, 18, [[4, 31]]],
+        [242, 22, [[2, 38], [2, 39]]],
+        [292, 22, [[3, 36], [2, 37]]],
+        [346, 26, [[4, 43], [1, 44]]]
+      ];
+
+      const ALIGN_POS = [
+        [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+        [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+      ];
+
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      (() => {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      })();
+
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsGenPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsRemainder(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const rem = new Uint8Array(ecLen);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ rem[0];
+          for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+          rem[ecLen - 1] = 0;
+          if (factor !== 0) {
+            for (let j = 0; j < ecLen; j++) {
+              rem[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+        }
+        return rem;
+      }
+
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== "undefined") {
+          return Array.from(new TextEncoder().encode(str));
+        }
+        const out = [];
+        for (let i = 0; i < str.length; i++) {
+          const c = str.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+          else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+        return out;
+      }
+
+      function chooseVersion(byteLen) {
+        for (let v = 1; v <= 10; v++) {
+          const blocks = VER_M[v][2];
+          const dataCap = blocks.reduce((s, b) => s + b[0] * b[1], 0);
+          const headerBits = 4 + (v < 10 ? 8 : 16);
+          const totalBits = headerBits + byteLen * 8;
+          if (Math.ceil(totalBits / 8) <= dataCap) return v;
+        }
+        throw new Error("ข้อความยาวเกินไปสำหรับ QR Code");
+      }
+
+      function buildCodewords(bytes, version) {
+        const [, ecPerBlock, blockSpecs] = VER_M[version];
+        const totalDataCw = blockSpecs.reduce((s, b) => s + b[0] * b[1], 0);
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, version < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+
+        const capBits = totalDataCw * 8;
+        const termLen = Math.min(4, capBits - bits.length);
+        pushBits(0, termLen);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0;
+          for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+          dataCw.push(byte);
+        }
+
+        const padBytes = [0xec, 0x11];
+        let p = 0;
+        while (dataCw.length < totalDataCw) {
+          dataCw.push(padBytes[p % 2]);
+          p++;
+        }
+
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (const [count, len] of blockSpecs) {
+          for (let i = 0; i < count; i++) {
+            const slice = dataCw.slice(offset, offset + len);
+            offset += len;
+            dataBlocks.push(slice);
+            ecBlocks.push(rsRemainder(slice, ecPerBlock));
+          }
+        }
+
+        const result = [];
+        const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const b of dataBlocks) {
+            if (i < b.length) result.push(b[i]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (const e of ecBlocks) result.push(e[i]);
+        }
+        return result;
+      }
+
+      function computeFormatBits(mask) {
+        const data = (0b00 << 3) | mask;
+        let rem = data;
+        for (let i = 0; i < 10; i++) {
+          rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        }
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+
+      function computeVersionBits(version) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) {
+          rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        }
+        return (version << 12) | rem;
+      }
+
+      function generateMatrix(text) {
+        const bytes = utf8Bytes(text || " ");
+        const version = chooseVersion(bytes.length);
+        const size = version * 4 + 17;
+        const codewords = buildCodewords(bytes, version);
+
+        const base = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            base[r][c] = dark ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (cr, cc) => {
+          for (let dr = -4; dr <= 4; dr++) {
+            for (let dc = -4; dc <= 4; dc++) {
+              const r = cr + dr, c = cc + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const dist = Math.max(Math.abs(dr), Math.abs(dc));
+              setFunc(r, c, dist !== 2 && dist !== 4);
+            }
+          }
+        };
+        drawFinder(3, 3);
+        drawFinder(3, size - 4);
+        drawFinder(size - 4, 3);
+
+        for (let i = 0; i < size; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+        }
+
+        const pos = ALIGN_POS[version];
+        for (let i = 0; i < pos.length; i++) {
+          for (let j = 0; j < pos.length; j++) {
+            const isCorner = (i === 0 && j === 0) ||
+                             (i === 0 && j === pos.length - 1) ||
+                             (i === pos.length - 1 && j === 0);
+            if (isCorner) continue;
+            const cr = pos[i], cc = pos[j];
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(cr + dr, cc + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) { setFunc(8, i, false); setFunc(i, 8, false); }
+        }
+        for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, false);
+        for (let i = 0; i < 7; i++) setFunc(size - 1 - i, 8, false);
+        setFunc(size - 8, 8, true);
+
+        if (version >= 7) {
+          const vBits = computeVersionBits(version);
+          for (let i = 0; i < 18; i++) {
+            const bit = ((vBits >>> i) & 1) !== 0;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            const upward = ((right + 1) & 2) === 0;
+            const r = upward ? (size - 1 - vert) : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                let dark = 0;
+                if (bitIdx < totalBits) {
+                  dark = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                }
+                base[r][c] = dark;
+                bitIdx++;
+              }
+            }
+          }
+        }
+
+        const maskFn = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        let bestMat = null;
+        let bestPenalty = Infinity;
+
+        for (let m = 0; m < 8; m++) {
+          const mat = base.map((row, r) => {
+            const copy = new Uint8Array(row);
+            for (let c = 0; c < size; c++) {
+              if (!isFunc[r][c] && maskFn[m](r, c)) copy[c] ^= 1;
+            }
+            return copy;
+          });
+
+          const fBits = computeFormatBits(m);
+          for (let i = 0; i <= 5; i++) mat[8][i] = (fBits >>> (14 - i)) & 1;
+          mat[8][7] = (fBits >>> 8) & 1;
+          mat[8][8] = (fBits >>> 7) & 1;
+          mat[7][8] = (fBits >>> 6) & 1;
+          for (let i = 9; i < 15; i++) mat[14 - i][8] = (fBits >>> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) mat[8][size - 1 - i] = (fBits >>> i) & 1;
+          for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = (fBits >>> (14 - i)) & 1;
+
+          let pen = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (mat[r][c] === mat[r][c - 1]) {
+                run++;
+                if (run === 5) pen += 3;
+                else if (run > 5) pen += 1;
+              } else run = 1;
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (mat[r][c] === mat[r - 1][c]) {
+                run++;
+                if (run === 5) pen += 3;
+                else if (run > 5) pen += 1;
+              } else run = 1;
+            }
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) pen += 3;
+            }
+          }
+          let darkCount = 0;
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) darkCount += mat[r][c];
+          const k = Math.floor(Math.abs(darkCount * 20 - size * size * 10) / (size * size));
+          pen += k * 10;
+
+          if (pen < bestPenalty) {
+            bestPenalty = pen;
+            bestMat = mat;
+          }
+        }
+
+        return bestMat;
+      }
+
+      function toSvg(text, quietZone = 2) {
+        const mat = generateMatrix(text);
+        const n = mat.length;
+        const dim = n + quietZone * 2;
+        let path = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c]) {
+              path += `M${c + quietZone},${r + quietZone}h1v1h-1z`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${path}" fill="#000000"/></svg>`;
+      }
+
+      return { generateMatrix, toSvg };
+    })();
+
+    /* =========================================================================
+       ASSET TYPES LIST (Names Only in Dropdown; New Prefix + Year Codes)
+       Code format: [PREFIX][YEAR][CAT_2_DIGITS][SEQ_4_DIGITS], e.g. GC2026300001
+       ========================================================================= */
+    const ASSET_TYPES = [
+      { name: "TV", cat: "30", pinned: true },
+      { name: "Cup seal machine", cat: "01", pinned: true },
+      { name: "Air con", cat: "31", pinned: true },
+      { name: "Hot water dispenser", cat: "09", pinned: true },
+      { name: "Ice machine", cat: "02", pinned: true },
+      { name: "Fridge", cat: "03", pinned: true },
+      { name: "Topping fridge", cat: "03" },
+      { name: "Freezer", cat: "04" },
+      { name: "Induction cooker", cat: "05", pinned: true },
+      { name: "Smoothie blender", cat: "06" },
+      { name: "Powder blender", cat: "07" },
+      { name: "Sugar machine", cat: "08" },
+      { name: "Steamer", cat: "10" },
+      { name: "Milk foam machine", cat: "11" },
+      { name: "Waffle machine", cat: "12" },
+      { name: "Point of sale", cat: "13" },
+      { name: "Receipt printer", cat: "14" },
+      { name: "Label printer", cat: "15" },
+      { name: "Barcode scanner", cat: "16" },
+      { name: "iPad", cat: "17" },
+      { name: "iPhone", cat: "18" },
+      { name: "NVR / DVR", cat: "20" },
+      { name: "Security alarm", cat: "21" },
+      { name: "Switch", cat: "22" },
+      { name: "Mini PC for CCTV", cat: "23" },
+      { name: "CCTV monitor", cat: "24" },
+      { name: "Self-Ordering Kiosk", cat: "25" },
+      { name: "Bug zapper", cat: "26" },
+      { name: "MIC / Speaker", cat: "27" },
+      { name: "Timer", cat: "28" },
+      { name: "Water filter system", cat: "29" },
+      { name: "Pump / Grease filter", cat: "32" },
+      { name: "Super Wu", cat: "33" },
+      { name: "Deep Fryer", cat: "34" },
+      { name: "Filter machine", cat: "35" },
+      { name: "Bulk oil system", cat: "36" },
+      { name: "Canopy", cat: "37" },
+      { name: "Scale", cat: "38" },
+      { name: "Microwave", cat: "39" },
+      { name: "Heater", cat: "40" },
+      { name: "Dish Washer", cat: "41" },
+      { name: "Combi Oven", cat: "42" },
+      { name: "Gas Stove", cat: "43" },
+      { name: "Ice Shaver", cat: "44" },
+      { name: "Meat slicer", cat: "45" },
+      { name: "Vegetable slicer", cat: "46" },
+      { name: "อื่นๆ (พิมพ์ชื่อเอง)", cat: "99", isCustom: true }
+    ];
+
+    const STORAGE_KEY = "zebra_qr_new_asset_seq_v3";
+    const BRAND_PREFIXES = ["GC", "HS"];
+
+    // Stores last printed sequence number per "PREFIX+YEAR+CAT" (e.g. "GC202630": 3)
+    let seqMap = loadSeqMap();
+    let printQueue = [];
+
+    function loadSeqMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSeqMap() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seqMap));
+      } catch (_) {}
+    }
+
+    // DOM refs
+    const brandPrefix = document.getElementById("brandPrefix");
+    const assetPreset = document.getElementById("assetPreset");
+    const yearInput = document.getElementById("yearInput");
+    const assetNameInput = document.getElementById("assetNameInput");
+    const quickChips = document.getElementById("quickChips");
+    const qrCodeInput = document.getElementById("qrCodeInput");
+    const codeFormatHint = document.getElementById("codeFormatHint");
+    const qtyInput = document.getElementById("qtyInput");
+    const layoutSelect = document.getElementById("layoutSelect");
+    const autoIncrementCheck = document.getElementById("autoIncrementCheck");
+    const showCodeTextCheck = document.getElementById("showCodeTextCheck");
+    const livePreview = document.getElementById("livePreview");
+    const previewScaler = document.getElementById("previewScaler");
+    const previewSummary = document.getElementById("previewSummary");
+    const queueList = document.getElementById("queueList");
+    const queueCount = document.getElementById("queueCount");
+    const queueCountBtn = document.getElementById("queueCountBtn");
+    const btnPrintQueue = document.getElementById("btnPrintQueue");
+    const printArea = document.getElementById("print-area");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function pad4(num) {
+      return String(num).padStart(4, "0");
+    }
+
+    function getBrandPrefix() {
+      return (brandPrefix.value || "GC").trim().toUpperCase();
+    }
+
+    function getYearPrefix() {
+      const cleaned = yearInput.value.replace(/[^0-9A-Za-z]/g, "").trim();
+      return cleaned || String(new Date().getFullYear());
+    }
+
+    function splitCode(code) {
+      const m = String(code || "").trim().match(/^(.*?)(\d+)$/);
+      if (!m) return null;
+      return {
+        prefix: m[1],
+        num: parseInt(m[2], 10),
+        width: m[2].length
+      };
+    }
+
+    function incrementCode(code, step) {
+      if (step === 0) return code;
+      const parts = splitCode(code);
+      if (!parts) return `${code}-${step + 1}`;
+      const nextNum = parts.num + step;
+      return parts.prefix + String(nextNum).padStart(parts.width, "0");
+    }
+
+    function getCurrentPresetItem() {
+      const idx = parseInt(assetPreset.value, 10);
+      return ASSET_TYPES[idx] || ASSET_TYPES[0];
+    }
+
+    function populatePresets() {
+      assetPreset.innerHTML = "";
+      quickChips.innerHTML = "";
+
+      ASSET_TYPES.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = item.name; // Name ONLY — no code
+        assetPreset.appendChild(opt);
+
+        if (item.pinned) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (idx === 0 ? " active" : "");
+          btn.textContent = item.name;
+          btn.dataset.idx = String(idx);
+          btn.addEventListener("click", () => {
+            assetPreset.value = String(idx);
+            onPresetChange();
+          });
+          quickChips.appendChild(btn);
+        }
+      });
+
+      assetPreset.value = "0";
+      onPresetChange();
+    }
+
+    function onPresetChange() {
+      const item = getCurrentPresetItem();
+      document.querySelectorAll("#quickChips .chip").forEach(ch => {
+        ch.classList.toggle("active", ch.dataset.idx === assetPreset.value);
+      });
+
+      if (item.isCustom) {
+        assetNameInput.value = "";
+        assetNameInput.focus();
+      } else {
+        assetNameInput.value = item.name;
+      }
+
+      updateCodeFromPreset();
+    }
+
+    function updateCodeFromPreset() {
+      const item = getCurrentPresetItem();
+      const prefix = getBrandPrefix();
+      const yr = getYearPrefix();
+      const key = prefix + yr + item.cat;
+      const nextSeq = (seqMap[key] || 0) + 1;
+      const code = key + pad4(nextSeq);
+      qrCodeInput.value = code;
+      codeFormatHint.textContent = `รูปแบบโค้ดใหม่: [${prefix}] + [ปี ${yr}] + [หมวด ${item.cat}] + [ลำดับ ${pad4(nextSeq)}] (แก้ไขเองได้อิสระ)`;
+      renderPreview();
+    }
+
+    function computeFontSize(name, layout) {
+      const len = (name || "").trim().length;
+      if (layout === "vertical") {
+        if (len <= 10) return "9.5pt";
+        if (len <= 18) return "8.2pt";
+        if (len <= 24) return "7.2pt";
+        return "6.5pt";
+      } else {
+        if (len <= 6) return "13pt";
+        if (len <= 12) return "10pt";
+        if (len <= 18) return "8.5pt";
+        if (len <= 24) return "7.8pt";
+        return "7pt";
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildLabelHtml({ name, code, layout, showCode }) {
+      const safeName = escapeHtml(name || "Asset");
+      const safeCode = escapeHtml(code || "");
+      const svg = QRGen.toSvg(code || name || "GC2026000001", 2);
+      const fontSize = computeFontSize(name, layout);
+      const classes = [
+        "zebra-label",
+        layout === "vertical" ? "layout-vertical" : "layout-horizontal",
+        showCode ? "" : "no-code"
+      ].join(" ");
+
+      return `
+        <div class="${classes}">
+          <div class="label-top">
+            <div class="qr-wrap">${svg}</div>
+            <div class="text-col">
+              <div class="asset-name" style="font-size:${fontSize};">${safeName}</div>
+            </div>
+          </div>
+          <div class="label-bottom">${safeCode}</div>
+        </div>
+      `;
+    }
+
+    function getFormBatchItems() {
+      const name = assetNameInput.value.trim() || "Asset";
+      const baseCode = qrCodeInput.value.trim() || `${getBrandPrefix()}${getYearPrefix()}000001`;
+      const qty = Math.max(1, Math.min(100, parseInt(qtyInput.value, 10) || 1));
+      const layout = layoutSelect.value;
+      const showCode = showCodeTextCheck.checked;
+      const autoInc = autoIncrementCheck.checked;
+
+      const items = [];
+      for (let i = 0; i < qty; i++) {
+        items.push({
+          name,
+          code: autoInc ? incrementCode(baseCode, i) : baseCode,
+          layout,
+          showCode
+        });
+      }
+      return items;
+    }
+
+    function renderPreview() {
+      const items = getFormBatchItems();
+      const first = items[0];
+      livePreview.innerHTML = buildLabelHtml(first);
+
+      if (items.length === 1) {
+        previewSummary.textContent = `1 ดวง: ${first.code}`;
+      } else if (autoIncrementCheck.checked) {
+        previewSummary.textContent = `${items.length} ดวง: ${items[0].code} → ${items[items.length - 1].code}`;
+      } else {
+        previewSummary.textContent = `${items.length} ดวง (ซ้ำรหัส): ${first.code}`;
+      }
+    }
+
+    function recordUsedCodes(items) {
+      let changed = false;
+      for (const it of items) {
+        const m = String(it.code || "").trim().match(/^([A-Z]{2})(\d{4})(\d{2})(\d{4})$/);
+        if (m && BRAND_PREFIXES.includes(m[1])) {
+          const key = m[1] + m[2] + m[3];
+          const n = parseInt(m[4], 10);
+          if (n > (seqMap[key] || 0)) {
+            seqMap[key] = n;
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveSeqMap();
+    }
+
+    function renderQueue() {
+      queueCount.textContent = String(printQueue.length);
+      queueCountBtn.textContent = String(printQueue.length);
+      btnPrintQueue.style.display = printQueue.length > 0 ? "inline-flex" : "none";
+
+      if (printQueue.length === 0) {
+        queueList.innerHTML = `<div class="queue-empty">ยังไม่มีรายการในคิว — กด "พิมพ์เลย" เพื่อพิมพ์รายการด้านซ้าย หรือกด "เพิ่มเข้าคิวพิมพ์" เพื่อรวมหลายอุปกรณ์พิมพ์ทีเดียว</div>`;
+        return;
+      }
+
+      queueList.innerHTML = printQueue.map((item, idx) => `
+        <div class="queue-item">
+          <div class="queue-item-info">
+            <div class="queue-item-name">${escapeHtml(item.name)}</div>
+            <div class="queue-item-code">${escapeHtml(item.code)}</div>
+          </div>
+          <button type="button" class="btn btn-danger-ghost" data-remove="${idx}">✕ ลบ</button>
+        </div>
+      `).join("");
+
+      queueList.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.dataset.remove, 10);
+          printQueue.splice(i, 1);
+          renderQueue();
+        });
+      });
+    }
+
+    let isProgrammaticPrint = false;
+
+    function printItems(items) {
+      if (!items.length) return;
+      isProgrammaticPrint = true;
+      printArea.innerHTML = items.map(buildLabelHtml).join("");
+      recordUsedCodes(items);
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    window.addEventListener("beforeprint", () => {
+      if (window.__activePortalView !== "printer") return;
+      if (!isProgrammaticPrint) {
+        const items = printQueue.length > 0 ? printQueue : getFormBatchItems();
+        printArea.innerHTML = items.map(buildLabelHtml).join("");
+      }
+    });
+
+    window.addEventListener("afterprint", () => {
+      isProgrammaticPrint = false;
+    });
+
+    /* =========================================================================
+       NATIVE ZEBRA ZPL II GENERATOR (40mm x 28mm @ 203 dpi = 320 x 224 dots)
+       ========================================================================= */
+    function sanitizeZplText(str) {
+      return String(str || "").replace(/[\^~]/g, " ");
+    }
+
+    function buildZplForItems(items) {
+      return items.map(item => {
+        const name = sanitizeZplText(item.name);
+        const code = sanitizeZplText(item.code);
+        const lines = ["^XA", "^CI28", "^PW320", "^LL224", "^LH0,0"];
+
+        if (item.layout === "vertical") {
+          lines.push(`^FO8,10^A0N,26,24^FB304,1,0,C,0^FD${name}^FS`);
+          lines.push(`^FO96,38^BQN,2,4^FDMA,${code}^FS`);
+          if (item.showCode) {
+            lines.push(`^FO8,190^A0N,22,22^FB304,1,0,C,0^FD${code}^FS`);
+          }
+        } else {
+          const qrMag = code.length > 20 ? 3 : 4;
+          lines.push(`^FO14,12^BQN,2,${qrMag}^FDMA,${code}^FS`);
+          const fontSize = name.length <= 8 ? 34 : (name.length <= 16 ? 26 : 22);
+          lines.push(`^FO158,34^A0N,${fontSize},${Math.round(fontSize * 0.9)}^FB152,3,4,L,0^FD${name}^FS`);
+          if (item.showCode) {
+            lines.push(`^FO12,180^GB296,2,2^FS`);
+            lines.push(`^FO12,188^A0N,24,22^FB296,1,0,C,0^FD${code}^FS`);
+          }
+        }
+        lines.push("^XZ");
+        return lines.join("\r\n");
+      }).join("\r\n\r\n");
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    brandPrefix.addEventListener("change", updateCodeFromPreset);
+    assetPreset.addEventListener("change", onPresetChange);
+    yearInput.addEventListener("input", updateCodeFromPreset);
+
+    [assetNameInput, qrCodeInput, qtyInput, layoutSelect, autoIncrementCheck, showCodeTextCheck].forEach(el => {
+      el.addEventListener("input", renderPreview);
+      el.addEventListener("change", renderPreview);
+    });
+
+    document.getElementById("btnNextCode").addEventListener("click", () => {
+      const cur = qrCodeInput.value.trim();
+      if (!cur) {
+        updateCodeFromPreset();
+        return;
+      }
+      qrCodeInput.value = incrementCode(cur, 1);
+      renderPreview();
+    });
+
+    document.getElementById("btnRandomCode").addEventListener("click", () => {
+      const prefix = getBrandPrefix();
+      const yr = getYearPrefix();
+      const digits = String(Math.floor(100000 + Math.random() * 900000));
+      const code = `${prefix}${yr}${digits}`;
+      qrCodeInput.value = code;
+      renderPreview();
+      showToast(`สุ่มโค้ดใหม่: ${code}`);
+    });
+
+    document.getElementById("btnPrintNow").addEventListener("click", () => {
+      const items = getFormBatchItems();
+      printItems(items);
+      if (autoIncrementCheck.checked) {
+        qrCodeInput.value = incrementCode(qrCodeInput.value.trim(), items.length);
+        renderPreview();
+      }
+    });
+
+    document.getElementById("btnAddQueue").addEventListener("click", () => {
+      const items = getFormBatchItems();
+      printQueue.push(...items);
+      recordUsedCodes(items);
+      renderQueue();
+      if (autoIncrementCheck.checked) {
+        qrCodeInput.value = incrementCode(qrCodeInput.value.trim(), items.length);
+        renderPreview();
+      }
+      showToast(`เพิ่ม ${items.length} ดวงเข้าคิวพิมพ์แล้ว`);
+    });
+
+    btnPrintQueue.addEventListener("click", () => {
+      printItems(printQueue);
+    });
+
+    document.getElementById("btnClearQueue").addEventListener("click", () => {
+      printQueue = [];
+      renderQueue();
+      showToast("ล้างคิวพิมพ์แล้ว");
+    });
+
+    document.getElementById("btnDownloadZpl").addEventListener("click", () => {
+      const items = printQueue.length > 0 ? printQueue : getFormBatchItems();
+      const zpl = buildZplForItems(items);
+      const blob = new Blob([zpl], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zebra-qr-40x28mm-${items[0].code}.zpl`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`ดาวน์โหลด ZPL (${items.length} ดวง) แล้ว`);
+    });
+
+    document.getElementById("btnCopyZpl").addEventListener("click", async () => {
+      const items = printQueue.length > 0 ? printQueue : getFormBatchItems();
+      const zpl = buildZplForItems(items);
+      try {
+        await navigator.clipboard.writeText(zpl);
+        showToast(`คัดลอกโค้ด ZPL (${items.length} ดวง) แล้ว`);
+      } catch (_) {
+        showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดดาวน์โหลดไฟล์ ZPL");
+      }
+    });
+
+    document.getElementById("zoomGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-zoom]");
+      if (!btn) return;
+      document.querySelectorAll("#zoomGroup button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      previewScaler.style.transform = `scale(${btn.dataset.zoom})`;
+    });
+
+    // Init
+    yearInput.value = String(new Date().getFullYear());
+    populatePresets();
+    renderQueue();
+    })();
+  </script>
+
+  <script>
+
+    // =========================================================================
+    // PORTAL ROUTER (Home / Gong Cha Stock / Gong Cha Asset Printer)
+    // =========================================================================
+    window.__activePortalView = "home";
+    let stockInitialized = false;
+
+    function openPortalView(view, updateHash = true) {
+      const target = (view === "stock" || view === "printer") ? view : "home";
+
+      if (window.__activePortalView === "stock" && target !== "stock" && typeof flushPendingUpdates === "function") {
+        flushPendingUpdates();
+      }
+
+      window.__activePortalView = target;
+
+      document.getElementById("view-home").classList.toggle("active", target === "home");
+      document.getElementById("view-stock").classList.toggle("active", target === "stock");
+      document.getElementById("view-printer").classList.toggle("active", target === "printer");
+
+      const nav = document.getElementById("portalNav");
+      nav.classList.toggle("visible", target !== "home");
+      document.getElementById("navBtnStock").classList.toggle("active", target === "stock");
+      document.getElementById("navBtnPrinter").classList.toggle("active", target === "printer");
+
+      // Enable exact 40x28mm @page print rules ONLY when in Asset Printer view
+      const printStyleEl = document.getElementById("printer-print-style");
+      if (printStyleEl) {
+        printStyleEl.disabled = (target !== "printer");
+      }
+
+      if (target === "stock") {
+        document.title = "Gong Cha Stock — Operations Hub";
+        if (!stockInitialized) {
+          stockInitialized = true;
+          initStockApp();
+        }
+      } else if (target === "printer") {
+        document.title = "Gong Cha Asset Printer — Operations Hub";
+      } else {
+        document.title = "Gong Cha Operations Hub";
+      }
+
+      if (updateHash) {
+        const nextHash = "#" + target;
+        if (window.location.hash !== nextHash) {
+          history.pushState(null, "", nextHash);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function initStockApp() {
+      loadTabData("Local");
+      fetchSheetData("Taiwan")
+        .then((d) => {
+          if (d && Array.isArray(d.items)) {
+            state.cacheCounts.Taiwan = d.items.length;
+            state.sheetsData.Taiwan = d.items;
+            document.getElementById("countTaiwan").textContent = d.items.length;
+          }
+        })
+        .catch(() => {});
+    }
+
+    function syncViewFromHash() {
+      const h = (window.location.hash || "").replace("#", "").toLowerCase();
+      if (h === "stock" || h === "printer" || h === "home") {
+        openPortalView(h, false);
+      } else {
+        openPortalView("home", false);
+      }
+    }
+
+    window.addEventListener("hashchange", syncViewFromHash);
+    window.addEventListener("DOMContentLoaded", () => {
+      syncViewFromHash();
+    });
 
   </script>
 </body>
